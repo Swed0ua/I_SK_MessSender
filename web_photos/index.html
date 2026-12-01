@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Фото · Smart Kasa</title>
+  <title>ФОТО · Smart Kasa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -124,11 +124,6 @@
     }
     .btn-ghost:hover { background: rgba(20, 33, 43, 0.04); }
     .btn-sm { padding: 8px 14px; font-size: 0.88rem; min-height: 40px; width: auto; margin: 0; }
-    .btn-danger {
-      background: #fdecea;
-      border-color: transparent;
-      color: var(--failed);
-    }
     .err { margin-top: 12px; color: var(--failed); font-size: 0.9rem; min-height: 1.2em; }
 
     #view-app { min-height: 100%; padding: 28px 20px 40px; }
@@ -201,24 +196,26 @@
       border: 1px solid var(--line);
       background: #0f1720;
       aspect-ratio: 1;
+      cursor: zoom-in;
     }
     .card img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+      pointer-events: none;
     }
     .card-overlay {
       position: absolute;
-      inset: 0;
+      inset: auto 0 0 0;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
       gap: 8px;
       padding: 12px;
-      background: linear-gradient(180deg, transparent 35%, rgba(15, 23, 32, 0.88));
+      background: linear-gradient(180deg, transparent, rgba(15, 23, 32, 0.92));
       opacity: 0;
       transition: opacity 0.15s ease;
+      pointer-events: none;
     }
     .card:hover .card-overlay,
     .card:focus-within .card-overlay { opacity: 1; }
@@ -230,8 +227,89 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .card-actions { display: flex; gap: 6px; }
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
     .card-actions .btn { flex: 1; }
+    .card-actions .btn-copy {
+      background: #fff;
+      color: var(--ink);
+      border-color: transparent;
+    }
+    .card-actions .btn-copy:hover {
+      background: #e8eef2;
+      color: var(--ink);
+    }
+    .card-actions .btn-del {
+      background: #fff;
+      color: var(--failed);
+      border-color: transparent;
+    }
+    .card-actions .btn-del:hover {
+      background: var(--failed);
+      color: #fff;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(20, 33, 43, 0.5);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+    .modal {
+      position: fixed;
+      z-index: 61;
+      left: 50%;
+      top: 50%;
+      width: min(720px, calc(100vw - 32px));
+      max-height: min(86vh, 720px);
+      transform: translate(-50%, -46%) scale(0.96);
+      opacity: 0;
+      pointer-events: none;
+      background: var(--panel-solid);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-rows: auto 1fr;
+      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .modal-head h3 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      word-break: break-all;
+    }
+    .modal-body { padding: 14px 18px 18px; overflow: auto; }
+    .modal-preview-img {
+      display: block;
+      width: 100%;
+      max-height: min(70vh, 560px);
+      object-fit: contain;
+      border-radius: 12px;
+      background: #0f1720;
+    }
 
     .upload-box {
       max-width: 520px;
@@ -283,9 +361,9 @@
     <div class="login-shell">
       <div class="brand-lockup">
         <img class="brand-logo" src="/assets/logo-background.svg" alt="" />
-        <h1 class="brand">Smart <span>Kasa</span></h1>
+        <h1 class="brand">ФОТО</h1>
       </div>
-      <p class="lede">Кабінет фото: галерея й завантаження на сервер.</p>
+      <p class="lede">Галерея й завантаження на сервер.</p>
       <form id="login-form">
         <div class="field">
           <label for="login-username">Логін</label>
@@ -307,8 +385,8 @@
         <div class="topbar-brand">
           <img class="brand-logo" src="/assets/logo-background.svg" alt="" />
           <div>
-            <h1 class="brand">Smart <span>Kasa</span></h1>
-            <div class="topbar-meta">Фото · <span id="who"></span></div>
+            <h1 class="brand">ФОТО</h1>
+            <div class="topbar-meta"><span id="who"></span></div>
           </div>
         </div>
         <button type="button" class="btn btn-ghost btn-sm" id="btn-logout">Вийти</button>
@@ -349,6 +427,17 @@
           </div>
         </div>
       </section>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop"></div>
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-head">
+      <h3 id="modal-title">—</h3>
+      <button type="button" class="btn btn-ghost btn-sm" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <img class="modal-preview-img" id="modal-img" alt="" />
     </div>
   </div>
 
@@ -398,6 +487,29 @@
         clearTimeout(showToast._t);
         showToast._t = setTimeout(() => toastEl.classList.remove("show"), 3200);
       }
+
+      const modalEl = $("modal");
+      const modalBackdrop = $("modal-backdrop");
+      function openPreview(url, name) {
+        $("modal-title").textContent = name || "Фото";
+        $("modal-img").src = url || "";
+        $("modal-img").alt = name || "";
+        modalEl.classList.add("open");
+        modalBackdrop.classList.add("open");
+        modalEl.setAttribute("aria-hidden", "false");
+      }
+      function closePreview() {
+        modalEl.classList.remove("open");
+        modalBackdrop.classList.remove("open");
+        modalEl.setAttribute("aria-hidden", "true");
+        $("modal-img").src = "";
+      }
+      $("modal-close").addEventListener("click", closePreview);
+      modalBackdrop.addEventListener("click", closePreview);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modalEl.classList.contains("open")) closePreview();
+      });
+
       function esc(s) {
         return String(s ?? "")
           .replace(/&/g, "&amp;")
@@ -413,6 +525,7 @@
       }
       function forceLogout(reason) {
         clearAuth();
+        closePreview();
         showApp(false);
         if (reason) showToast(reason, "bad");
       }
@@ -503,19 +616,27 @@
               <div class="card-overlay">
                 <div class="card-name" title="${esc(p.name)}">${esc(p.name)}</div>
                 <div class="card-actions">
-                  <button type="button" class="btn btn-ghost btn-sm" data-copy>⧉</button>
-                  <button type="button" class="btn btn-danger btn-sm" data-del>✕</button>
+                  <button type="button" class="btn btn-sm btn-copy" data-copy title="Копіювати">⧉</button>
+                  <button type="button" class="btn btn-sm btn-del" data-del title="Видалити">✕</button>
                 </div>
               </div>
             </article>`).join("")}</div>`;
+          galleryHost.querySelectorAll(".card").forEach((card) => {
+            card.addEventListener("click", (e) => {
+              if (e.target.closest("button")) return;
+              openPreview(card.dataset.url || "", card.dataset.name || "");
+            });
+          });
           galleryHost.querySelectorAll("[data-copy]").forEach((btn) => {
-            btn.addEventListener("click", () => {
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
               const card = btn.closest(".card");
               copyText(card?.dataset.url || "");
             });
           });
           galleryHost.querySelectorAll("[data-del]").forEach((btn) => {
-            btn.addEventListener("click", async () => {
+            btn.addEventListener("click", async (e) => {
+              e.stopPropagation();
               const card = btn.closest(".card");
               const name = card?.dataset.name;
               if (!name || !confirm(`Видалити ${name}?`)) return;
@@ -523,9 +644,9 @@
                 await api(`/photos/${encodeURIComponent(name)}`, { method: "DELETE" });
                 showToast("Видалено", "ok");
                 loadGallery();
-              } catch (e) {
-                if (e.name === "AuthError") return;
-                showToast(e.message, "bad");
+              } catch (err) {
+                if (err.name === "AuthError") return;
+                showToast(err.message, "bad");
               }
             });
           });
