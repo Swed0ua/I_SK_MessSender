@@ -17,6 +17,7 @@ from admin_backend.api.auth import (
 )
 from admin_backend.api.drive import upload_public_image
 from admin_backend.api.filters import apply_notification_filters
+from admin_backend.api.local_photos import delete_photo, list_photos, save_photo
 from admin_backend.api.models import AdminClient, AdminUser, Notification
 from admin_backend.api.phone_file import parse_phone_file
 from admin_backend.api.serializers import (
@@ -191,3 +192,65 @@ class BulkSendView(APIView):
         result["invalid"] = invalid[:50]
         result["invalid_count"] = len(invalid)
         return Response(result, status=status.HTTP_202_ACCEPTED)
+
+
+def _photo_payload(item) -> dict:
+    return {
+        "name": item.name,
+        "url": item.url,
+        "size": item.size,
+        "mtime": item.mtime,
+    }
+
+
+class LocalPhotoListUploadView(APIView):
+    """Local /photos file store for photos-admin UI."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        try:
+            page = int(request.query_params.get("page") or 1)
+        except ValueError:
+            page = 1
+        try:
+            page_size = int(request.query_params.get("page_size") or 50)
+        except ValueError:
+            page_size = 50
+        items, total = list_photos(page=page, page_size=page_size)
+        return Response({
+            "count": total,
+            "page": max(1, page),
+            "page_size": min(100, max(1, page_size)),
+            "results": [_photo_payload(i) for i in items],
+        })
+
+    def post(self, request):
+        upload = request.FILES.get("file")
+        if upload is None:
+            return Response({"detail": "file is required"}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            item, created = save_photo(
+                filename=upload.name or "upload.jpg",
+                data=upload.read(),
+            )
+        except ValueError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        body = {**_photo_payload(item), "created": created, "existed": not created}
+        return Response(
+            body,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
+
+
+class LocalPhotoDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, name: str):
+        try:
+            delete_photo(name)
+        except ValueError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        except FileNotFoundError:
+            return Response({"detail": "not found"}, status=status.HTTP_404_NOT_FOUND)
+        return Response(status=status.HTTP_204_NO_CONTENT)

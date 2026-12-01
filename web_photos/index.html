@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Фото · Smart Kasa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg0: #e8eef2;
+      --bg1: #f4f7f9;
+      --ink: #14212b;
+      --ink-soft: #3d4f5c;
+      --muted: #6b7c88;
+      --line: rgba(20, 33, 43, 0.1);
+      --panel: rgba(255, 255, 255, 0.78);
+      --panel-solid: #ffffff;
+      --accent: #0b7a75;
+      --accent-deep: #065f5b;
+      --accent-glow: rgba(11, 122, 117, 0.18);
+      --sent: #1a7a4c;
+      --failed: #b42318;
+      --shadow: 0 18px 50px rgba(20, 33, 43, 0.1);
+      --radius: 18px;
+      --font: "Figtree", system-ui, sans-serif;
+      --display: "Syne", "Figtree", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 600px at 12% -10%, rgba(11, 122, 117, 0.16), transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, rgba(20, 33, 43, 0.08), transparent 50%),
+        linear-gradient(165deg, var(--bg0), var(--bg1) 45%, #edf3f6);
+      min-height: 100%;
+    }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    #view-login {
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 32px 20px;
+    }
+    .login-shell {
+      width: min(420px, 100%);
+      padding: 40px 36px 34px;
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      border-radius: calc(var(--radius) + 6px);
+      box-shadow: var(--shadow);
+    }
+    .brand-lockup { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+    .brand-logo { width: 48px; height: 48px; display: block; }
+    .brand {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: clamp(1.85rem, 4.5vw, 2.25rem);
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin: 0;
+      color: #1b2b4a;
+      text-transform: uppercase;
+    }
+    .brand span { color: #2daaff; }
+    .lede { margin: 0 0 28px; color: var(--muted); font-size: 0.98rem; line-height: 1.45; }
+    .field { display: grid; gap: 7px; margin-bottom: 14px; }
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .field input {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--panel-solid);
+      border-radius: 12px;
+      padding: 12px 14px;
+      outline: none;
+    }
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-weight: 600;
+      min-height: 44px;
+      transition: transform 0.12s, background 0.15s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      width: 100%;
+      margin-top: 8px;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-deep);
+      border-color: var(--accent-deep);
+    }
+    .btn-ghost {
+      background: var(--panel-solid);
+      color: var(--ink-soft);
+      border-color: var(--line);
+    }
+    .btn-ghost:hover { background: rgba(20, 33, 43, 0.04); }
+    .btn-sm { padding: 8px 14px; font-size: 0.88rem; min-height: 40px; width: auto; margin: 0; }
+    .btn-danger {
+      background: #fdecea;
+      border-color: transparent;
+      color: var(--failed);
+    }
+    .err { margin-top: 12px; color: var(--failed); font-size: 0.9rem; min-height: 1.2em; }
+
+    #view-app { min-height: 100%; padding: 28px 20px 40px; }
+    .shell { width: min(1100px, 100%); margin: 0 auto; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 12px; }
+    .topbar .brand { font-size: 1.35rem; }
+    .topbar-meta { color: var(--muted); font-size: 0.92rem; }
+    .tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+    .tab {
+      border: 0;
+      background: transparent;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .tab.active {
+      background: var(--panel-solid);
+      color: var(--ink);
+      box-shadow: 0 4px 14px rgba(20, 33, 43, 0.08);
+    }
+    .panel {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel-pad { padding: 22px 20px 24px; }
+    .empty, .loading { padding: 48px 20px; text-align: center; color: var(--muted); }
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .pager-actions { display: flex; gap: 8px; }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 14px;
+      padding: 18px;
+    }
+    .card {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #0f1720;
+      aspect-ratio: 1;
+    }
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px;
+      background: linear-gradient(180deg, transparent 35%, rgba(15, 23, 32, 0.88));
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .card:hover .card-overlay,
+    .card:focus-within .card-overlay { opacity: 1; }
+    .card-name {
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-actions { display: flex; gap: 6px; }
+    .card-actions .btn { flex: 1; }
+
+    .upload-box {
+      max-width: 520px;
+      display: grid;
+      gap: 14px;
+    }
+    .drop {
+      border: 1.5px dashed rgba(11, 122, 117, 0.45);
+      border-radius: 14px;
+      padding: 28px 18px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(11, 122, 117, 0.08), rgba(45, 170, 255, 0.06));
+      color: var(--ink-soft);
+    }
+    .drop strong { color: var(--ink); }
+    .url-row { display: flex; gap: 8px; align-items: stretch; }
+    .url-row input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--line);
+      background: #f0f4f6;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 50;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #fff;
+      box-shadow: var(--shadow);
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: min(360px, calc(100vw - 40px));
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.ok { background: var(--sent); }
+    .toast.bad { background: var(--failed); }
+  </style>
+</head>
+<body>
+  <div id="view-login">
+    <div class="login-shell">
+      <div class="brand-lockup">
+        <img class="brand-logo" src="/assets/logo-background.svg" alt="" />
+        <h1 class="brand">Smart <span>Kasa</span></h1>
+      </div>
+      <p class="lede">Кабінет фото: галерея й завантаження на сервер.</p>
+      <form id="login-form">
+        <div class="field">
+          <label for="login-username">Логін</label>
+          <input id="login-username" name="username" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="login-password">Пароль</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+        </div>
+        <button class="btn btn-primary" id="login-btn" type="submit">Увійти</button>
+        <div class="err" id="login-err"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="view-app" class="hidden">
+    <div class="shell">
+      <div class="topbar">
+        <div class="topbar-brand">
+          <img class="brand-logo" src="/assets/logo-background.svg" alt="" />
+          <div>
+            <h1 class="brand">Smart <span>Kasa</span></h1>
+            <div class="topbar-meta">Фото · <span id="who"></span></div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-logout">Вийти</button>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="gallery">Галерея</button>
+        <button type="button" class="tab" data-tab="upload">Завантажити</button>
+      </div>
+
+      <section class="panel" id="panel-gallery">
+        <div id="gallery-host"><div class="loading">Завантаження…</div></div>
+        <div class="pager">
+          <span id="pager-info">—</span>
+          <div class="pager-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-prev" disabled>Назад</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-next" disabled>Далі</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel hidden" id="panel-upload">
+        <div class="panel-pad upload-box">
+          <div class="drop">
+            <strong>Оберіть зображення</strong>
+            <div style="margin-top:6px;font-size:0.9rem">jpeg / png / webp / gif · якщо ім’я вже є — отримаєте існуюче посилання</div>
+            <div style="margin-top:14px">
+              <input id="file-input" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/*" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-upload" disabled>Завантажити</button>
+          <div class="field" id="result-wrap" style="display:none;margin:0">
+            <label for="result-url">Посилання</label>
+            <div class="url-row">
+              <input id="result-url" readonly />
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-result" title="Копіювати">⧉</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    (() => {
+      const API = "/api/v1";
+      const TOKEN_KEY = "sk_photos_admin_jwt";
+      const USER_KEY = "sk_photos_admin_user";
+      const PAGE_SIZE = 50;
+
+      const $ = (id) => document.getElementById(id);
+      const viewLogin = $("view-login");
+      const viewApp = $("view-app");
+      const toastEl = $("toast");
+      const galleryHost = $("gallery-host");
+      const state = { page: 1, count: 0 };
+
+      class AuthError extends Error {
+        constructor(message) {
+          super(message);
+          this.name = "AuthError";
+        }
+      }
+
+      function token() { return localStorage.getItem(TOKEN_KEY) || ""; }
+      function setAuth(access, username) {
+        localStorage.setItem(TOKEN_KEY, access);
+        localStorage.setItem(USER_KEY, username || "");
+      }
+      function clearAuth() {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
+      }
+      function isTokenUnusable(t) {
+        if (!t) return true;
+        try {
+          const payload = JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+          if (payload.exp && payload.exp * 1000 <= Date.now() + 5000) return true;
+        } catch { return true; }
+        return false;
+      }
+      function showToast(msg, kind) {
+        toastEl.textContent = msg;
+        toastEl.className = "toast show" + (kind ? ` ${kind}` : "");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove("show"), 3200);
+      }
+      function esc(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+      function authDetailMessage(d) {
+        if (!d) return "";
+        if (typeof d === "string") return d;
+        if (typeof d.detail === "string") return d.detail;
+        try { return JSON.stringify(d); } catch { return ""; }
+      }
+      function forceLogout(reason) {
+        clearAuth();
+        showApp(false);
+        if (reason) showToast(reason, "bad");
+      }
+      function requireValidSession() {
+        const t = token();
+        if (isTokenUnusable(t)) {
+          forceLogout("Сесія закінчилась. Увійдіть знову.");
+          throw new AuthError("Сесія закінчилась. Увійдіть знову.");
+        }
+        return t;
+      }
+      async function api(path, options = {}) {
+        const headers = Object.assign({ Accept: "application/json" }, options.headers || {});
+        const isForm = typeof FormData !== "undefined" && options.body instanceof FormData;
+        if (options.body && !isForm && !headers["Content-Type"]) {
+          headers["Content-Type"] = "application/json";
+        }
+        const skipAuth = Boolean(options.skipAuth);
+        if (!skipAuth) headers.Authorization = `Bearer ${requireValidSession()}`;
+        const res = await fetch(API + path, { ...options, headers });
+        const raw = await res.text();
+        let data = null;
+        try { data = raw ? JSON.parse(raw) : null; } catch { data = { detail: raw }; }
+        if (!res.ok) {
+          const msg = authDetailMessage(data) || `HTTP ${res.status}`;
+          if (!skipAuth && (res.status === 401 || /token|auth|credential/i.test(msg))) {
+            forceLogout("Сесія закінчилась. Увійдіть знову.");
+            throw new AuthError(msg);
+          }
+          throw new Error(msg);
+        }
+        return data;
+      }
+
+      function showApp(on) {
+        viewLogin.classList.toggle("hidden", on);
+        viewApp.classList.toggle("hidden", !on);
+        if (on) {
+          if (isTokenUnusable(token())) {
+            forceLogout("Сесія закінчилась. Увійдіть знову.");
+            return;
+          }
+          $("who").textContent = localStorage.getItem(USER_KEY) || "—";
+          switchTab("gallery");
+          loadGallery();
+        } else {
+          $("login-err").textContent = "";
+        }
+      }
+
+      function switchTab(name) {
+        document.querySelectorAll(".tab").forEach((el) => {
+          el.classList.toggle("active", el.dataset.tab === name);
+        });
+        $("panel-gallery").classList.toggle("hidden", name !== "gallery");
+        $("panel-upload").classList.toggle("hidden", name !== "upload");
+        if (name === "gallery") loadGallery();
+      }
+
+      async function copyText(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("URL скопійовано", "ok");
+        } catch {
+          showToast("Не вдалося скопіювати", "bad");
+        }
+      }
+
+      async function loadGallery() {
+        galleryHost.innerHTML = `<div class="loading">Завантаження…</div>`;
+        try {
+          const data = await api(`/photos?page=${state.page}&page_size=${PAGE_SIZE}`);
+          const results = data.results || [];
+          state.count = data.count || 0;
+          const pages = Math.max(1, Math.ceil(state.count / PAGE_SIZE));
+          $("pager-info").textContent = state.count
+            ? `Стор. ${state.page} з ${pages} · ${state.count} фото`
+            : "Немає фото";
+          $("btn-prev").disabled = state.page <= 1;
+          $("btn-next").disabled = state.page >= pages;
+          if (!results.length) {
+            galleryHost.innerHTML = `<div class="empty">Поки немає зображень</div>`;
+            return;
+          }
+          galleryHost.innerHTML = `<div class="gallery">${results.map((p) => `
+            <article class="card" data-name="${esc(p.name)}" data-url="${esc(p.url)}">
+              <img src="${esc(p.url)}" alt="${esc(p.name)}" loading="lazy" />
+              <div class="card-overlay">
+                <div class="card-name" title="${esc(p.name)}">${esc(p.name)}</div>
+                <div class="card-actions">
+                  <button type="button" class="btn btn-ghost btn-sm" data-copy>⧉</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-del>✕</button>
+                </div>
+              </div>
+            </article>`).join("")}</div>`;
+          galleryHost.querySelectorAll("[data-copy]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const card = btn.closest(".card");
+              copyText(card?.dataset.url || "");
+            });
+          });
+          galleryHost.querySelectorAll("[data-del]").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const card = btn.closest(".card");
+              const name = card?.dataset.name;
+              if (!name || !confirm(`Видалити ${name}?`)) return;
+              try {
+                await api(`/photos/${encodeURIComponent(name)}`, { method: "DELETE" });
+                showToast("Видалено", "ok");
+                loadGallery();
+              } catch (e) {
+                if (e.name === "AuthError") return;
+                showToast(e.message, "bad");
+              }
+            });
+          });
+        } catch (e) {
+          if (e.name === "AuthError") return;
+          galleryHost.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+          $("pager-info").textContent = "—";
+        }
+      }
+
+      $("login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("login-err").textContent = "";
+        $("login-btn").disabled = true;
+        try {
+          const username = $("login-username").value.trim();
+          const password = $("login-password").value;
+          const data = await api("/auth/token", {
+            method: "POST",
+            skipAuth: true,
+            body: JSON.stringify({ username, password }),
+          });
+          setAuth(data.access_token, username);
+          showApp(true);
+        } catch (err) {
+          $("login-err").textContent = err.message || "Невірні дані";
+        } finally {
+          $("login-btn").disabled = false;
+        }
+      });
+
+      $("btn-logout").addEventListener("click", () => forceLogout());
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.addEventListener("click", () => switchTab(tab.dataset.tab));
+      });
+      $("btn-prev").addEventListener("click", () => {
+        if (state.page > 1) { state.page -= 1; loadGallery(); }
+      });
+      $("btn-next").addEventListener("click", () => {
+        state.page += 1;
+        loadGallery();
+      });
+
+      const fileInput = $("file-input");
+      const btnUpload = $("btn-upload");
+      fileInput.addEventListener("change", () => {
+        btnUpload.disabled = !fileInput.files?.length;
+      });
+      btnUpload.addEventListener("click", async () => {
+        const file = fileInput.files?.[0];
+        if (!file) return;
+        btnUpload.disabled = true;
+        try {
+          const fd = new FormData();
+          fd.append("file", file, file.name);
+          const data = await api("/photos", { method: "POST", body: fd });
+          $("result-wrap").style.display = "grid";
+          $("result-url").value = data.url || "";
+          if (data.existed) showToast("Файл з таким ім’ям уже є", "ok");
+          else showToast("Завантажено", "ok");
+        } catch (e) {
+          if (e.name !== "AuthError") showToast(e.message, "bad");
+        } finally {
+          btnUpload.disabled = !fileInput.files?.length;
+        }
+      });
+      $("btn-copy-result").addEventListener("click", () => {
+        copyText($("result-url").value || "");
+      });
+
+      if (!isTokenUnusable(token())) showApp(true);
+      else showApp(false);
+    })();
+  </script>
+</body>
+</html>

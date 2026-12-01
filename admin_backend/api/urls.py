@@ -5,6 +5,8 @@ from django.urls import path
 from admin_backend.api.views import (
     AuthTokenView,
     BulkSendView,
+    LocalPhotoDetailView,
+    LocalPhotoListUploadView,
     ManualSendView,
     MediaUploadView,
     NotificationByPhoneView,
@@ -15,6 +17,8 @@ from admin_backend.api.views import (
 urlpatterns = [
     path("auth/token", AuthTokenView.as_view(), name="auth-token"),
     path("media/upload", MediaUploadView.as_view(), name="media-upload"),
+    path("photos", LocalPhotoListUploadView.as_view(), name="local-photos"),
+    path("photos/<str:name>", LocalPhotoDetailView.as_view(), name="local-photo-detail"),
     path("notifications", NotificationListView.as_view(), name="notifications-list"),
     path(
         "notifications/by-phone/<str:phone>",

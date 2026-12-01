@@ -20,7 +20,8 @@ pip install -r requirements-admin.txt
 py run_admin.py
 ```
 
-Веб-форма: `http://127.0.0.1:8081/` (`web_admin/index.html`).
+Веб-форма розсилки: `http://127.0.0.1:8081/` (`web_admin/index.html`).  
+Кабінет фото: `http://127.0.0.1:8081/photos-admin/` (`web_photos/index.html`) → прод `http://doc.smart-kasa.com/photos-admin/`.
 
 Міграції `admin_api` застосовуються при старті admin (з `run.py` або `run_admin.py`).
 
@@ -133,11 +134,23 @@ Query (усі опційні):
 Ті самі фільтри (`status`, `date`, `hour`, `date_from`/`date_to`). У path `+` кодувати як `%2B`  
 (напр. `/by-phone/%2B380XXXXXXXXX`).
 
-### Завантаження фото (Drive)
+### Завантаження фото (Drive) — для розсилки
 
 `POST /api/v1/media/upload` — `multipart/form-data`, поле `file` (jpeg/png/webp/gif).
 
 Відповідь: `{ file_id, url }` де `url` = `https://lh3.googleusercontent.com/d/<id>`.
+
+### Локальні фото (`/photos-admin/`)
+
+Папка на диску: `PHOTOS_DIR` (default `./photos`). Публічний URL: `PHOTOS_PUBLIC_BASE_URL` + `/{name}`.
+
+| Метод | Шлях | Опис |
+|-------|------|------|
+| `GET` | `/api/v1/photos?page=1&page_size=50` | галерея |
+| `POST` | `/api/v1/photos` (`file`) | upload; якщо ім’я є → `200` + існуючий URL |
+| `DELETE` | `/api/v1/photos/{name}` | видалити файл |
+
+Nginx: `location /photos/` → `PHOTOS_DIR`; `location /photos-admin/` → proxy на admin (як корінь розсилки).
 
 ### Ручна відправка
 

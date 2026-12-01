@@ -70,6 +70,12 @@ GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
 GOOGLE_REFRESH_TOKEN = os.getenv("GOOGLE_REFRESH_TOKEN", "").strip()
 GOOGLE_DRIVE_FOLDER_ID = os.getenv("GOOGLE_DRIVE_FOLDER_ID", "").strip()
 
+# Local photos for photos-admin (public URLs via nginx /photos/)
+PHOTOS_DIR = os.getenv("PHOTOS_DIR", "").strip() or str(BASE_DIR / "photos")
+PHOTOS_PUBLIC_BASE_URL = (
+    os.getenv("PHOTOS_PUBLIC_BASE_URL", "").strip() or "http://doc.smart-kasa.com/photos"
+)
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "admin_backend.api.auth.JWTAuthentication",
