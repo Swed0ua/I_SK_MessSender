@@ -236,6 +236,11 @@ class LocalPhotoListUploadView(APIView):
             )
         except ValueError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        except OSError as exc:
+            return Response(
+                {"detail": f"cannot write photo: {exc.strerror or exc}"},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
         body = {**_photo_payload(item), "created": created, "existed": not created}
         return Response(
             body,
@@ -253,4 +258,9 @@ class LocalPhotoDetailView(APIView):
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         except FileNotFoundError:
             return Response({"detail": "not found"}, status=status.HTTP_404_NOT_FOUND)
+        except OSError as exc:
+            return Response(
+                {"detail": f"cannot delete photo: {exc.strerror or exc}"},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
         return Response(status=status.HTTP_204_NO_CONTENT)

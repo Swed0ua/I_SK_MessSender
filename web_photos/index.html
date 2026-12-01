@@ -334,6 +334,15 @@
       border-radius: 12px;
       padding: 12px 14px;
     }
+    .result-preview {
+      display: block;
+      width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #0f1720;
+      cursor: zoom-in;
+    }
 
     .toast {
       position: fixed;
@@ -419,6 +428,7 @@
           </div>
           <button type="button" class="btn btn-primary" id="btn-upload" disabled>Завантажити</button>
           <div class="field" id="result-wrap" style="display:none;margin:0">
+            <img class="result-preview" id="result-preview" alt="" />
             <label for="result-url">Посилання</label>
             <div class="url-row">
               <input id="result-url" readonly />
@@ -529,6 +539,17 @@
         showApp(false);
         if (reason) showToast(reason, "bad");
       }
+      function isAuthFailure(status, detailMsg) {
+        if (status === 401) return true;
+        const m = String(detailMsg || "").toLowerCase();
+        return (
+          m.includes("token expired") ||
+          m.includes("invalid token") ||
+          m.includes("invalid authorization") ||
+          m.includes("authentication credentials") ||
+          m.includes("not authenticated")
+        );
+      }
       function requireValidSession() {
         const t = token();
         if (isTokenUnusable(t)) {
@@ -551,7 +572,7 @@
         try { data = raw ? JSON.parse(raw) : null; } catch { data = { detail: raw }; }
         if (!res.ok) {
           const msg = authDetailMessage(data) || `HTTP ${res.status}`;
-          if (!skipAuth && (res.status === 401 || /token|auth|credential/i.test(msg))) {
+          if (!skipAuth && isAuthFailure(res.status, msg)) {
             forceLogout("Сесія закінчилась. Увійдіть знову.");
             throw new AuthError(msg);
           }
@@ -721,8 +742,15 @@
           const fd = new FormData();
           fd.append("file", file, file.name);
           const data = await api("/photos", { method: "POST", body: fd });
+          const url = data.url || "";
+          const name = data.name || file.name;
           $("result-wrap").style.display = "grid";
-          $("result-url").value = data.url || "";
+          $("result-url").value = url;
+          const preview = $("result-preview");
+          preview.src = url;
+          preview.alt = name;
+          preview.onclick = () => openPreview(url, name);
+          if (url) openPreview(url, name);
           if (data.existed) showToast("Файл з таким ім’ям уже є", "ok");
           else showToast("Завантажено", "ok");
         } catch (e) {

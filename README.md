@@ -61,7 +61,7 @@ SyslogIdentifier=I_SK_MessSender
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
-ReadWritePaths=/path/to/I_SK_MessSender
+ReadWritePaths=/path/to/I_SK_MessSender /var/www/photos
 
 [Install]
 WantedBy=multi-user.target
