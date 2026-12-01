@@ -239,8 +239,8 @@
       border-color: transparent;
     }
     .card-actions .btn-copy:hover {
-      background: #e8eef2;
-      color: var(--ink);
+      background: var(--sent);
+      color: #fff;
     }
     .card-actions .btn-del {
       background: #fff;
@@ -586,8 +586,26 @@
       }
 
       async function copyText(text) {
+        const value = String(text || "");
+        if (!value) {
+          showToast("Немає URL", "bad");
+          return;
+        }
         try {
-          await navigator.clipboard.writeText(text);
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(value);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = value;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+            if (!ok) throw new Error("copy failed");
+          }
           showToast("URL скопійовано", "ok");
         } catch {
           showToast("Не вдалося скопіювати", "bad");
